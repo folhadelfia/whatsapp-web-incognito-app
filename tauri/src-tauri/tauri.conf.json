@@ -30,7 +30,7 @@
     ],
     "category": "SocialNetworking",
     "publisher": "manas",
-    "homepage": "https://github.com/moodynooby/whatsapp-web-incognito",
+    "homepage": "https://github.com/moodynooby/whatsapp-web-incognito-app",
     "license": "GPL-3.0",
     "shortDescription": "Be invisible on WhatsApp Web",
     "longDescription": "Disables read receipts and presence updates on WhatsApp Web.",

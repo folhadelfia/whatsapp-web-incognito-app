@@ -154,7 +154,7 @@ for (const arch of archs) {
       let pkgbase = 'waincognito-bin';
       let pkgver = WAI_PACKAGE_JSON.version;
       let pkgdesc = 'Be invisible on WhatsApp Web by disabling read receipts and presence updates';
-      let url = 'https://github.com/moodynooby/whatsapp-web-incognito';
+      let url = 'https://github.com/moodynooby/whatsapp-web-incognito-app';
       let packager = 'WAIncognito Packagers';
       let isize = csize; // input is the package file itself
       let license = ['GPL-3.0'];

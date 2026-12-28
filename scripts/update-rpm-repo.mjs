@@ -181,7 +181,7 @@ if (!generatedWithCreaterepo) {
     <summary>${escapeXml(pkg.summary)}</summary>
     <description>${escapeXml(pkg.description)}</description>
     <packager>WAIncognito Packagers</packager>
-    <url>https://github.com/moodynooby/whatsapp-web-incognito</url>
+    <url>https://github.com/moodynooby/whatsapp-web-incognito-app</url>
     <time file="${pkg.time}" build="${pkg.time}"/>
     <size package="${pkg.size}" installed="${pkg.size * 3}" archive="${pkg.size * 3}"/>
     <location href="${pkg.location}"/>

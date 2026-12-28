@@ -1,211 +1,90 @@
-# Invisible mode for WhatsApp Web
-This is the source code of a browser extension that disables read receipts and presence updates on WhatsApp Web.
-You can find the original extension in the [Chrome Web Store](https://chrome.google.com/webstore/detail/waincognito/alhmbbnlcggfcjjfihglopfopcbigmil) and the Firefox add-on on [Firefox Add-ons (AMO)](https://addons.mozilla.org/en-US/firefox/addon/whatsapp-incognito/).
+# WAIncognito App (Desktop & Android)
 
-> **Repo split:** The clean extension-only fork (Firefox & Chrome, zero desktop history) lives at [moodynooby/whatsapp-web-incognito](https://github.com/moodynooby/whatsapp-web-incognito) and is mounted here as the `ext/` submodule. This repo (`moodynooby/whatsapp-web-incognito-app`) keeps the full desktop (**Electron** stable + **Tauri** beta/experimental on all platforms) and Android GeckoView shells and history.
+Desktop and Android wrappers around [WAIncognito](https://github.com/tomer8007/whatsapp-web-incognito) — invisible mode for WhatsApp Web that blocks read receipts, status view receipts, and presence updates, restores deleted/edited messages, and more.
 
+- **Releases (Installers, APK, Zips):** https://github.com/moodynooby/whatsapp-web-incognito-app/releases
+- **Extension-only repo (Firefox & Chrome, clean fork):** https://github.com/moodynooby/whatsapp-web-incognito (mounted here as the `ext/` submodule)
+- **Firefox Add-ons (AMO):** https://addons.mozilla.org/en-US/firefox/addon/whatsapp-incognito/
+- **Original Chrome Web Store:** https://chrome.google.com/webstore/detail/waincognito/alhmbbnlcggfcjjfihglopfopcbigmil
 
 ![image](https://user-images.githubusercontent.com/11458759/226142143-70a7bbbd-2f20-4b0d-9a19-ce2342edbae5.png)
 
+## Supported Shells
+
+| Target | Location | Status | Outputs |
+|---|---|---|---|
+| **Desktop — Electron** | `app/electron/` | **Stable (default)** | Linux (AppImage, `.deb`, `.rpm`, `.pacman`), Windows (NSIS) |
+| **Desktop — Tauri v2** | `tauri/` | **Beta / Experimental (all platforms)** | Windows, macOS, Linux (see [tauri/README.md](tauri/README.md)) |
+| **Android — GeckoView** | `app/android/` | Supported | Android APK |
+| **Browser extensions** | `ext/` (`moodynooby/whatsapp-web-incognito`) | Live on AMO / CWS | Firefox (`.zip`/`.xpi`), Chrome (`.zip`) |
+
 ## Notable Features
-- Block "read" receipts sending, and decide when to send them later (works for statuses as well)
-- Block "typing"/"seen" updates (Will prevent you from seeing others')
-- Always restore deleted messages of all kinds
-- See whether every message was sent from a phone or a computer
-- Download statuses
+- Block outgoing read receipts ("blue ticks") and decide when to send them later
+- Independent **View statuses privately** toggle (`hideStatusViews`)
+- Block typing and online/last-seen updates (also hides others')
+- Restore deleted messages, deleted statuses, and original versions of edited messages
+- Keep copies of disappearing messages & delete for everyone at any time
+- Blur chat list, messages, media, and profile pictures
+- Notifications (toasts) on deleted/edited messages
+- Hidetag, Send later / receipt scheduler, status downloading, device type badges
+- Desktop extras: system tray, autostart on login, safety delay, privacy screen lock (PIN), media auto-download guard
 
 ## Settings
 
-| Setting | Default | Extension | Desktop app |
-|---|---|---|---|
-| Block read receipts | on | options panel | tray + native menu |
-| Block online / last seen | off | options panel | tray + native menu |
-| Block typing indicators | off | options panel | tray + native menu |
-| Restore deleted messages | off | options panel | native menu |
-| Show message device type | on | options panel | native menu |
-| Auto-send receipts on reply | on | options panel | native menu |
-| Allow status downloading | on | options panel | native menu |
-| Warn before sending a receipt | on | via the confirmation dialog | native menu |
-| Safety delay | off | — | native menu |
-| Start automatically on login | off | — | tray + native menu |
+Settings are defined in [shared/settings_schema.js](shared/settings_schema.js) (27 shared + 1 desktop-only) and kept in sync with upstream's [core/options_schema.js](core/options_schema.js):
 
-In the desktop app every setting lives in one **native** menu — no HTML injected into the
-page — reachable from the tray, from `Ctrl`/`Cmd` + `,`, or from the Settings menu on macOS.
-The desktop app is the only build where the safety delay and the login item exist; the
-extension has no such concepts.
+| Group | Settings |
+|---|---|
+| **Privacy** | `readConfirmationsHook`, `hideStatusViews`, `onlineUpdatesHook`, `typingUpdatesHook`, `privacyScreenLockEnabled`, `privacyScreenLockPIN`, `privacyScreenLockIdleMinutes` |
+| **Messages** | `saveDeletedMsgs`, `saveDeletedStatus`, `saveEdits`, `keepDisappearing`, `deleteForEveryoneAnyTime`, `showDeviceTypes`, `autoReceiptOnReplay`, `allowStatusDownload`, `stealthVoiceNotes`, `mediaAutoDownloadGuard`, `showReadWarning` |
+| **Notifications** | `toastOnDelete`, `toastOnEdit` |
+| **Screen** | `blurChatList`, `blurMessages`, `blurMedia`, `blurAvatars` |
+| **Utilities** | `hidetagEnabled`, `sendLaterEnabled` |
+| **Timing** | `safetyDelay` |
+| **App** | `autostart` (desktop shell only) |
 
-## Installing from GitHub directly
-To install the extension off-store, download the latest release as a zip file from the [Releases](https://github.com/moodynooby/whatsapp-web-incognito-app/releases) page, or better, just clone the source code
-**to a directory** and add it to Chrome using the 'Load unpacked extension' option when developer mode is turned on.
-
-## How it works
-This extension works by intercepting the WebSocket frames between chrome and WhatsApp's servers using a modified `WebSocket` constructor (see [wsHook](https://github.com/skepticfx/wshook)).
-
-Those frames are then decrypted if needed using local encryption keys, and decoded from their binary XMPP form using a javascript code from WhatsApp's original implementation.
-
-The resulting "stanzas" are then simply checked to see if WhatsApp tries to send out a `read` or `presence` action, and if so, the extension blocks it and fakes a failure response from the server.
-## Organization & Internals
-The main code of the extension is located in `core/interception.js` and in `core/ui.js`. 
-
-Other files inside the `core` folder deal with the infrastructure that makes the interception and the decoding works. There is also an additional `parsing/` code for parsing messages (`binary_reader.js`, `binary_writer.js`, `node_reader_writer.js`, `protobuf/`) that is rarely used in the extension.
-`background.js` mainly keeps track of the saved preferences using `chrome.storage.local`.
-
-If you want to see what kind of messages WhatsApp is sending and receiving over WebSocket in real-time, you can type `WAdebugMode = true` in the javascript console. Incoming and outgoing payloads (after decryption) will be printed out.
-
-## Other browsers support
-Firefox is now available on [Firefox Add-ons (AMO)](https://addons.mozilla.org/en-US/firefox/addon/whatsapp-incognito/).
-You can also load it manually using the developer page as explained in issue [#38](https://github.com/tomer8007/whatsapp-web-incognito/issues/38).
-
-## Privacy
-No data is ever transmitted to anywhere. Privacy policy [here](https://github.com/tomer8007/whatsapp-web-incognito/wiki/Chrome-Extension-Privacy-Policy).
-
----
-
----
----
-
-# Building and releasing
-
-## Build
-
-`scripts/build.mjs` derives each target's file list from `manifest.json`, so nothing
-can silently drift out of sync. `manifest.json` itself is never rewritten, which is
-what keeps `git merge upstream/master` clean.
+## Building & Testing
 
 ```bash
 pnpm install
 
-pnpm build           # all four targets (firefox, chrome, electron, geckoview)
-pnpm build:chrome    # dist/extension/chrome   -> Chrome, "Load unpacked"
-pnpm build:firefox   # dist/extension/firefox  -> Firefox
-pnpm build:electron  # app/.build/             -> desktop app
+pnpm build             # build all targets (firefox, chrome, electron, geckoview)
+pnpm build:electron    # app/.build/             -> Electron desktop app
+pnpm build:chrome      # dist/extension/chrome   -> Chrome, "Load unpacked"
+pnpm build:firefox     # dist/extension/firefox  -> Firefox
+pnpm build:android     # app/android/.../assets  -> GeckoView Android assets
 
-pnpm package:ext       # release/extensions/*.zip + firefox .xpi
-pnpm package:chrome    # just the chrome zip
-pnpm package:firefox   # just the firefox zip + .xpi
+pnpm package:ext       # release/extensions/*.zip + Firefox .xpi
+pnpm package:android   # Android APK (requires Android SDK/Gradle)
 
-pnpm verify          # 31 build-time assertions
-pnpm test            # unit tests
-pnpm check           # build + package + verify + test, no GUI  <- what CI runs
-pnpm one             # the above, then launch the app and print a verdict
-pnpm dev             # the whole dev loop: build, verify, watch, and launch the app
-pnpm start           # run the desktop app
-
-pnpm doctor          # bare-window probe: is WhatsApp reachable, which engine
-pnpm kill            # stop stale instances left holding the single-instance lock
+pnpm verify            # bundle assertions (scripts/verify-bundles.mjs)
+pnpm test              # unit tests (app/electron/*.test.js + repo scripts)
+pnpm check             # build + package + verify + test, no GUI <- what CI runs
+pnpm start             # run the Electron desktop app
+pnpm dev               # build, verify, watch, and launch the app
 ```
 
-Packaging the desktop app is `pnpm exec electron-builder` — the same command the release
-workflow runs. Two flags that are not scripts, because both files document them already:
-`node scripts/build.mjs --clean` and `node scripts/dev.mjs --once`.
-
-> **On Linux the `.deb` install runs with the Chromium zygote sandbox on.**
-> Chromium wants `chrome-sandbox` to be root-owned with mode `4755`, which the
-> package's `postinst` script sets on install and on upgrade (it runs as root
-> in both cases). A dev checkout (`npm`/`pnpm`) can never produce those
-> permissions, so `pnpm start` passes `--no-sandbox` on its own command line —
-> and where the unprivileged-namespace fallback is also unavailable (a
-> container, a restricted VM, a seccomp/AppArmor profile blocking
-> `unshare(CLONE_NEWUSER)`), that flag is the only thing standing between you
-> and a silent abort before any window exists. Note the ordering trap that
-> caused a real "clicking the icon does nothing" bug: the abort happens during
-> early Chromium startup, *before* the app's JavaScript runs, so appending the
-> switch from `main.js` cannot save a launch — `main.js` only appends it when
-> the helper is misconfigured, as best-effort for child processes. The
-> per-renderer `sandbox: false` and the navigation lock to `web.whatsapp.com`
-> are unchanged and are what actually bound what this app loads. See
-> [ARCHITECTURE.md](docs/ARCHITECTURE.md) §2.
-
-`build` only ever wrote *unpacked* directories, so `package:ext` is what turns them into
-the zips you actually install or submit. It packages what is already in `dist/extension/`
-— it does not build, so run `build:chrome` / `build:firefox` first (or just `build`).
-
-If CI is red, `pnpm check` reproduces it locally.
-
-## CI
-
-[`ci.yml`](.github/workflows/ci.yml) runs on every push and PR: version consistency,
-all three build targets, the bundle assertions, the tests, and an
-`electron-builder` packaging check. It also packages on Linux and Windows so
-a platform-specific failure shows up in the PR checks instead of at release time.
-
-## Releasing
-
-[`release.yml`](.github/workflows/release.yml) re-runs the same checks, builds the
-artefacts, and creates a GitHub release. Two ways in:
-
-**Push a tag** — the tag is the version, and it must match `manifest.json`:
-
+Packaging the Electron desktop app:
 ```bash
-git tag v2.5.6 && git push origin v2.5.6
+pnpm exec electron-builder --linux --x64 --publish never
+pnpm exec electron-builder --win --x64 --publish never
 ```
 
-**Or run it by hand** — Actions → Release → Run workflow:
+For the **beta/experimental Tauri v2 shell** (Windows, macOS, and Linux), see [tauri/README.md](tauri/README.md).
 
-| Input | Default | Effect |
-| --- | --- | --- |
-| `version` | `manifest.json` | Version to release. |
-| `tag` | `v<version>` | Release tag. |
-| `targets` | `all` | `all`, `extension`, or `electron`. |
-| `bump_manifest` | `false` | Update `manifest.json` + `package.json`, commit and push to master. |
-| `create_tag` | `true` | Create the tag if missing. |
-| `draft` | `false` | Publish as a draft. |
-| `prerelease` | `false` | Mark as a prerelease. |
-| `dry_run` | `false` | Build and check everything, publish nothing. |
-| `force` | `false` | Skip the tag/version match check. |
-| `notes` | auto | Release notes. |
+> **Linux sandbox note:** The `.deb` install runs with the Chromium zygote sandbox enabled (`chrome-sandbox` setuid `4755` via `postinst`). In dev checkouts (`pnpm start`), `--no-sandbox` is passed explicitly because unprivileged checkouts cannot set root ownership. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §2 for details.
 
-To cut a new version in one go, run it by hand with `version: 2.6.0`,
-`bump_manifest: true`. That commits the new version, tags it, and publishes.
+## How it works
+WAIncognito intercepts WebSocket frames between the browser/webview and WhatsApp's servers using a modified `WebSocket` constructor ([core/ws_hook.js](core/ws_hook.js)). Frames are decrypted locally using session keys, decoded from binary XMPP, checked for blocked `read` / `presence` / `played` stanzas, and suppressed when enabled.
 
-The run fails rather than guessing if the version is not semver, if it disagrees
-with `manifest.json`, or if `manifest.json` and `package.json` disagree with each
-other. `bump_manifest` only works from `master`.
+For debugging, set `WAdebugMode = true` in the DevTools console to log decrypted incoming/outgoing payloads.
 
-### What you get
+## CI & Releasing
 
-- `WAIncognito-<version>-chrome.zip` and `-firefox.zip` — the loadable extensions
-- AppImage + deb + rpm + pacman (Linux), NSIS installer (Windows)
+- [`ci.yml`](.github/workflows/ci.yml) runs on every push/PR: version validation, build, extension packaging, bundle assertions, unit tests, and Electron packaging checks on Linux & Windows.
+- [`release.yml`](.github/workflows/release.yml) runs on push to `master` (when `package.json` version changes) or `v*` tags: verifies, builds Electron (Linux + Windows), Chrome/Firefox extensions, and Android APK, publishes the GitHub Release, and updates the Linux package repos.
 
-The zips are reproducible: the same commit always produces the same bytes, so you can
-tell a real change from noise by comparing checksums. `scripts/package-ext.mjs` reproduces
-the workflow's exact zip — same mtime normalisation, same byte-order sort, same flags — and
-A20 in `scripts/verify-bundles.mjs` packs twice from deliberately different mtimes to prove
-the property still holds rather than assuming it.
+Store submission (Chrome Web Store, AMO) is not automated; extension zips are attached to each GitHub Release and maintained in [moodynooby/whatsapp-web-incognito](https://github.com/moodynooby/whatsapp-web-incognito).
 
-## Signing
-
-Unsigned by default; Windows shows a SmartScreen warning. To turn signing on, add
-these repository secrets — the workflow signs automatically when they are present:
-
-| Secret | Value |
-| --- | --- |
-| `WIN_CSC_LINK` | `base64 -w0 cert.pfx` (Windows) |
-| `WIN_CSC_PASSWORD` | its password |
-
-The installer job reports whether it was signed, so a missing secret is obvious in
-the run summary rather than in a support ticket.
-
-## If you change the release workflow
-
-The decision logic is bash, and a few of its rules are easy to break by accident:
-
-- Pass values into shell steps through `env:`, never as `${{ }}` inside a `run:`
-  block. That keeps every step testable outside a runner.
-- Do not re-serialise `manifest.json` or `package.json` with
-  `JSON.stringify(x, null, 2)`. Neither file uses that formatting, so it turns a
-  one-line version change into a full reformat. Edit the `"version"` value in place.
-- Use bash `[[ =~ ]]`, not `grep`, to validate a value. `grep` is line-oriented and
-  will only check the first line of something containing a newline.
-- Avoid `awk` for arithmetic. `mawk`, which is what Ubuntu runners ship, mis-parses
-  `(x || 0) ":" y`.
-- Multi-line values need the `key<<DELIM` form in `$GITHUB_OUTPUT`; a bare
-  `key=$value` loses everything after the first line.
-Each of those was a real bug that reached a draft of this workflow before being
-caught by running the steps locally.
-
-## Also in `.github/workflows`
-
-- Store submission (Chrome Web Store, AMO) is not automated; the zips are attached to
-  the GitHub release only.
-- There is no `CHANGELOG.md`. Release notes are GitHub's generated ones.
+## Privacy
+No data is ever transmitted anywhere. See the upstream privacy policy [here](https://github.com/tomer8007/whatsapp-web-incognito/wiki/Chrome-Extension-Privacy-Policy).

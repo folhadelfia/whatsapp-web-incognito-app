@@ -109,15 +109,6 @@
       if (mins < 1 || mins > 60) return PREFS.privacyScreenLockIdleMinutes;
       return mins;
     }
-    if (k === 'privacyScreenLockPIN') {
-      if (typeof v !== 'string') return undefined;
-      var trimmed = v.trim();
-      if (trimmed === '') return '';
-      var isHexSha256 = (typeof window.WAISettingsSchema === 'object' && window.WAISettingsSchema && window.WAISettingsSchema.SHA256_HEX_RE)
-      ? window.WAISettingsSchema.SHA256_HEX_RE
-      : /^[a-f0-9]{64}$/i;
-    return isHexSha256.test(trimmed) ? trimmed.toLowerCase() : undefined;
-    }
     if (typeof def === 'boolean') {
       if (typeof v === 'boolean') return v;
       if (v === 'true') return true;

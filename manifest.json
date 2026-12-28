@@ -72,7 +72,6 @@
         "shared/settings_schema.js",
         "shared/wai_page_bus.js",
         "shared/privacy_lock.js",
-        "shared/settings_renderer.js",
         "core/extension_guard.js",
         "core/ui_class_names.js",
         "core/response_router.js",

@@ -266,38 +266,6 @@ pub fn setup(app: &AppHandle) -> tauri::Result<bool> {
         None::<&str>,
     )?));
 
-    // PIN entry stays in the page modal (it hashes with WebCrypto and only the hash
-    // crosses IPC); the tray only routes to it and can clear the stored hash.
-    let pin_set = MenuItem::with_id(
-        app,
-        "pin-set",
-        "Set / Change Privacy PIN…",
-        true,
-        None::<&str>,
-    )?;
-    let has_pin = prefs_now
-        .get("privacyScreenLockPIN")
-        .and_then(Value::as_str)
-        .map(|s| !s.is_empty())
-        .unwrap_or(false);
-    let pin_clear = MenuItem::with_id(
-        app,
-        "pin-clear",
-        "Clear Privacy PIN",
-        has_pin,
-        None::<&str>,
-    )?;
-    {
-        let state = app.state::<TrayState>();
-        *state.pin_clear.lock().expect("tray pin lock") = Some(pin_clear.clone());
-    }
-    let pin_refs: Vec<&dyn IsMenuItem<Wry>> = vec![&pin_set, &pin_clear];
-    entries.push(MenuItemKind::Submenu(Submenu::with_items(
-        app,
-        "Privacy PIN",
-        true,
-        &pin_refs,
-    )?));
     entries.push(MenuItemKind::MenuItem(MenuItem::with_id(
         app,
         "show",
@@ -406,14 +374,6 @@ fn on_menu_event(app: &AppHandle, event: tauri::menu::MenuEvent) {
             show_main(app);
             crate::ipc::push(app, "open-options", &Value::Object(Map::new()));
         }
-        "pin-set" => {
-            show_main(app);
-            crate::ipc::push(
-                app,
-                "open-options",
-                &serde_json::json!({ "focus": "privacyScreenLockPIN" }),
-            );
-        }
         "reset-prefs" => {
             let state = app.state::<AppState>();
             let autostart = match state.prefs.lock() {
@@ -428,17 +388,6 @@ fn on_menu_event(app: &AppHandle, event: tauri::menu::MenuEvent) {
             crate::ipc::push(app, "prefs", &Value::Object(shared));
             sync_checks(app);
             sync_choices(app);
-            sync_pin(app);
-        }
-        "pin-clear" => {
-            let mut patch = Map::new();
-            patch.insert("privacyScreenLockPIN".to_string(), Value::String(String::new()));
-            let state = app.state::<AppState>();
-            if let Ok(mut store) = state.prefs.lock() {
-                store.set_any(&patch);
-            }
-            let shared = state.prefs.lock().map(|p| p.shared()).unwrap_or_default();
-            crate::ipc::push(app, "prefs", &Value::Object(shared));
             sync_pin(app);
         }
         "quit" => app.exit(0),

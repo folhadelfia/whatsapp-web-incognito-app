@@ -802,7 +802,7 @@ function runSelfTest(win) {
     const scripts = await q('document.scripts.length');
     const hook = await q('typeof window.wsHook === "object" && typeof window.wsHook.before === "function"');
     const wai = await q('typeof window.__WAI__');
-    const globals = await q('[typeof pako, typeof Pbf, typeof WAISettingsSchema, typeof WAISettingsRenderer, typeof WAIPageBus, typeof swal].join(",")');
+    const globals = await q('[typeof pako, typeof Pbf, typeof WAISettingsSchema, typeof WAIPageBus, typeof swal].join(",")');
     const banner = await q('(function(){var b=document.getElementById("wai-failure-banner");return b&&b.style.display!=="none"?b.textContent.slice(0,200):""})()');
 
     console.log('\n===== SELF TEST (real window) =====');
@@ -812,7 +812,7 @@ function runSelfTest(win) {
     console.log(`  scripts        ${scripts}`);
     console.log(`  wsHook.before  ${hook}`);
     console.log(`  window.__WAI__ ${wai}`);
-    console.log(`  pako,Pbf,Schema,Renderer,PageBus,swal = ${globals}`);
+    console.log(`  pako,Pbf,Schema,PageBus,swal = ${globals}`);
     console.log(`  text length    ${text.length}`);
     if (banner) console.log(`  FAILURE BANNER ${banner}`);
     console.log('  ---- visible text ----');
@@ -1268,10 +1268,6 @@ function openSettings() {
       header: [`Status: ${labelOf(status).long}`, counters(status)],
       apply: (patch) => applyPatch(patch),
       reset: resetAllPrefs,
-      openPinPrompt: () => {
-        if (win && !win.isDestroyed()) showWindow(win);
-        requestPageOptions({ focus: 'privacyScreenLockPIN' });
-      },
       // main.js is the only place that can hand Electron's Menu in; the builder itself
       // touches no Electron API, so it is testable under bare `node --test`.
       Menu,

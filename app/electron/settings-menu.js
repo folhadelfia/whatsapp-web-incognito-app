@@ -18,28 +18,6 @@ function rowFor(spec, prefs, apply, extra) {
     try { apply(patch); } catch (e) { /* caller's guard logs; a menu row must never throw */ }
   };
 
-  if (spec.type === 'secret-hash') {
-    const hasPin = typeof prefs[spec.key] === 'string' && prefs[spec.key].length > 0;
-    return {
-      label: spec.label,
-      submenu: [
-        {
-          label: 'Set / Change Privacy PIN…',
-          click: () => {
-            try {
-              if (extra && typeof extra.openPinPrompt === 'function') extra.openPinPrompt();
-            } catch (e) { /* ignore */ }
-          },
-        },
-        {
-          label: 'Clear Privacy PIN',
-          enabled: hasPin,
-          click: () => change({ [spec.key]: '' }),
-        },
-      ],
-    };
-  }
-
   if (spec.choices) {
     return {
       label: spec.label,
@@ -67,12 +45,11 @@ function rowFor(spec, prefs, apply, extra) {
  * @param {object} opts.prefs
  * @param {(patch: object) => any} [opts.apply]
  * @param {() => any} [opts.reset]
- * @param {() => void} [opts.openPinPrompt]
  * @param {string[]} [opts.header]
  * @returns {object[]}
  */
 function buildSettingsTemplate(opts) {
-  const { prefs, apply, reset, openPinPrompt, header } = opts || {};
+  const { prefs, apply, reset, header } = opts || {};
   const items = [];
   const separator = () => { if (items.length) items.push({ type: 'separator' }); };
 
@@ -81,12 +58,12 @@ function buildSettingsTemplate(opts) {
   }
 
   for (const group of GROUPS) {
-    const specs = settingsFor(prefs).filter((s) => s.group === group.id);
+    const specs = settingsFor(prefs).filter((s) => s.group === group.id && s.type !== 'secret-hash');
     if (!specs.length) continue;
     separator();
     items.push({ label: group.label, enabled: false });
     for (const spec of specs) {
-      items.push(rowFor(spec, prefs, apply, { openPinPrompt }));
+      items.push(rowFor(spec, prefs, apply));
     }
   }
 

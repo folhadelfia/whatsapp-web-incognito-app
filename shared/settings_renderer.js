@@ -12,17 +12,6 @@
     return null;
   }
 
-  function sha256Hex(text) {
-    if (typeof crypto === 'undefined' || !crypto.subtle || typeof TextEncoder === 'undefined') {
-      return Promise.reject(new Error('WebCrypto SHA-256 unavailable'));
-    }
-    var bytes = new TextEncoder().encode(text);
-    return crypto.subtle.digest('SHA-256', bytes).then(function (buf) {
-      var arr = Array.from(new Uint8Array(buf));
-      return arr.map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
-    });
-  }
-
   function createEl(tag, className, text) {
     var el = document.createElement(tag);
     if (className) el.className = className;
@@ -52,7 +41,6 @@
     var onClose = typeof cfg.onClose === 'function' ? cfg.onClose : null;
 
     var statusState = cfg.status || null;
-    var pinnedKeys = Object.create(null);
     var resetArmed = false;
     var resetTimer = null;
     var destroyed = false;
@@ -177,57 +165,6 @@
         }
         row.appendChild(intHeader);
         entry.choiceGroup = renderChoiceGroup(spec, row);
-      } else if (spec.type === 'secret-hash') {
-        var secretHeader = createEl('div', 'wai-setting-header');
-        var secretText = createEl('div', 'wai-setting-text');
-        secretText.appendChild(createEl('div', 'wai-setting-label', spec.label));
-        if (spec.caption) {
-          secretText.appendChild(createEl('div', 'wai-setting-caption', spec.caption));
-        }
-        var badge = createEl('span', 'wai-pin-badge');
-        secretHeader.appendChild(secretText);
-        secretHeader.appendChild(badge);
-        row.appendChild(secretHeader);
-
-        var depHint = createEl('div', 'wai-pin-hint');
-        depHint.style.display = 'none';
-        row.appendChild(depHint);
-
-        var controls = createEl('div', 'wai-pin-controls');
-        var pinLen = spec.pinLength || 4;
-        var pinInput = createEl('input', 'wai-pin-input');
-        pinInput.type = 'password';
-        pinInput.setAttribute('inputmode', 'numeric');
-        pinInput.setAttribute('autocomplete', 'off');
-        pinInput.maxLength = pinLen;
-        pinInput.placeholder = pinLen + '-digit PIN';
-        pinInput.setAttribute('aria-label', spec.label);
-        pinInput.setAttribute('data-wai-pin-input', spec.key);
-
-        var saveBtn = createEl('button', 'wai-btn wai-btn-primary', 'Save PIN');
-        saveBtn.type = 'button';
-        saveBtn.setAttribute('data-wai-action', 'save-pin');
-        saveBtn.setAttribute('data-wai-key', spec.key);
-
-        var clearBtn = createEl('button', 'wai-btn wai-btn-secondary', 'Clear PIN');
-        clearBtn.type = 'button';
-        clearBtn.setAttribute('data-wai-action', 'clear-pin');
-        clearBtn.setAttribute('data-wai-key', spec.key);
-
-        controls.appendChild(pinInput);
-        controls.appendChild(saveBtn);
-        controls.appendChild(clearBtn);
-        row.appendChild(controls);
-
-        var feedback = createEl('div', 'wai-field-feedback');
-        row.appendChild(feedback);
-
-        entry.pinBadge = badge;
-        entry.depHint = depHint;
-        entry.pinInput = pinInput;
-        entry.saveBtn = saveBtn;
-        entry.clearBtn = clearBtn;
-        entry.feedbackEl = feedback;
       }
 
       rowMap[spec.key] = entry;
@@ -271,14 +208,6 @@
         var entry = rowMap[spec.key];
         if (!entry) continue;
 
-        var parentSatisfied = true;
-        if (spec.dependsOn && spec.dependsOn.key) {
-          parentSatisfied = prefs[spec.dependsOn.key] === spec.dependsOn.value;
-        }
-        var shouldShow = parentSatisfied || pinnedKeys[spec.key] === true;
-        entry.row.style.display = shouldShow ? '' : 'none';
-        entry.row.classList.toggle('wai-row-indented', Boolean(spec.dependsOn));
-
         if (spec.type === 'boolean' && entry.toggleBtn) {
           var checked = Boolean(prefs[spec.key]);
           entry.toggleBtn.setAttribute('aria-checked', checked ? 'true' : 'false');
@@ -286,18 +215,6 @@
           entry.row.classList.toggle('wai-row-active', checked);
         } else if (spec.type === 'integer') {
           syncChoicePills(spec, entry);
-        } else if (spec.type === 'secret-hash') {
-          var isSet = Boolean(prefs[spec.key]);
-          entry.pinBadge.textContent = isSet ? 'PIN set' : 'No PIN set';
-          entry.pinBadge.classList.toggle('wai-pin-badge-set', isSet);
-          entry.clearBtn.disabled = !isSet;
-          if (!parentSatisfied && pinnedKeys[spec.key] && spec.dependsOn) {
-            var parentSpec = schema.getSpec(spec.dependsOn.key);
-            entry.depHint.textContent = 'Enable "' + (parentSpec ? parentSpec.label : spec.dependsOn.key) + '" above for idle locking to activate.';
-            entry.depHint.style.display = 'block';
-          } else {
-            entry.depHint.style.display = 'none';
-          }
         }
       }
     }
@@ -326,47 +243,6 @@
       if (onChange) {
         onChange(Object.assign({}, res.patch), Object.assign({}, prefs));
       }
-    }
-
-    function setPinFeedback(entry, text, isError) {
-      if (!entry || !entry.feedbackEl) return;
-      entry.feedbackEl.textContent = text || '';
-      entry.feedbackEl.classList.toggle('wai-feedback-error', Boolean(isError));
-      entry.feedbackEl.classList.toggle('wai-feedback-ok', Boolean(text && !isError));
-    }
-
-    function handleSavePin(key) {
-      var entry = rowMap[key];
-      if (!entry || !entry.pinInput) return;
-      var pinLen = entry.spec.pinLength || 4;
-      var val = String(entry.pinInput.value || '').replace(/[^0-9]/g, '');
-      entry.pinInput.value = val;
-      if (val.length !== pinLen) {
-        setPinFeedback(entry, 'Enter ' + pinLen + ' digits (0-9).', true);
-        entry.pinInput.focus();
-        return;
-      }
-      setPinFeedback(entry, 'Saving...', false);
-      sha256Hex(val).then(function (hashHex) {
-        if (destroyed) return;
-        entry.pinInput.value = '';
-        var patch = {};
-        patch[key] = hashHex;
-        applyUserPatch(patch);
-        setPinFeedback(entry, 'PIN saved.', false);
-      }, function () {
-        if (destroyed) return;
-        setPinFeedback(entry, 'Unable to hash PIN in this context.', true);
-      });
-    }
-
-    function handleClearPin(key) {
-      var entry = rowMap[key];
-      if (entry && entry.pinInput) entry.pinInput.value = '';
-      var patch = {};
-      patch[key] = '';
-      applyUserPatch(patch);
-      if (entry) setPinFeedback(entry, 'PIN cleared.', false);
     }
 
     function clearResetConfirm() {
@@ -408,9 +284,6 @@
       if (action === 'toggle' && key) {
         var patch = {};
         patch[key] = !prefs[key];
-        if (key === 'privacyScreenLockEnabled' && pinnedKeys.privacyScreenLockPIN) {
-          delete pinnedKeys.privacyScreenLockPIN;
-        }
         applyUserPatch(patch);
         return;
       }
@@ -422,16 +295,6 @@
           choicePatch[key] = val;
           applyUserPatch(choicePatch);
         }
-        return;
-      }
-
-      if (action === 'save-pin' && key) {
-        handleSavePin(key);
-        return;
-      }
-
-      if (action === 'clear-pin' && key) {
-        handleClearPin(key);
         return;
       }
 
@@ -450,29 +313,8 @@
       }
     }
 
-    function onInput(e) {
-      var target = e.target;
-      if (!target || !target.getAttribute) return;
-      var key = target.getAttribute('data-wai-pin-input');
-      if (!key) return;
-      var cleaned = String(target.value || '').replace(/[^0-9]/g, '');
-      if (target.value !== cleaned) target.value = cleaned;
-      if (rowMap[key]) setPinFeedback(rowMap[key], '', false);
-    }
-
-    function onKeyDown(e) {
-      var target = e.target;
-      if (!target || !target.getAttribute) return;
-      var key = target.getAttribute('data-wai-pin-input');
-      if (key && e.key === 'Enter') {
-        e.preventDefault();
-        handleSavePin(key);
-      }
-    }
-
     function focusKey(key) {
       if (!key || !rowMap[key]) return false;
-      pinnedKeys[key] = true;
       syncDOM();
       var entry = rowMap[key];
       for (var rKey in rowMap) {
@@ -486,19 +328,13 @@
           entry.row.scrollIntoView({ block: 'nearest' });
         }
       } catch (e) {}
-      if (entry.pinInput && typeof entry.pinInput.focus === 'function') {
-        setTimeout(function () {
-          if (!destroyed) entry.pinInput.focus();
-        }, 0);
-      } else if (entry.toggleBtn && typeof entry.toggleBtn.focus === 'function') {
+      if (entry.toggleBtn && typeof entry.toggleBtn.focus === 'function') {
         entry.toggleBtn.focus();
       }
       return true;
     }
 
     root.addEventListener('click', onClick);
-    root.addEventListener('input', onInput);
-    root.addEventListener('keydown', onKeyDown);
 
     syncDOM();
     renderStatus();
@@ -539,8 +375,6 @@
         destroyed = true;
         clearResetConfirm();
         root.removeEventListener('click', onClick);
-        root.removeEventListener('input', onInput);
-        root.removeEventListener('keydown', onKeyDown);
         if (root.parentNode) root.parentNode.removeChild(root);
       },
     };

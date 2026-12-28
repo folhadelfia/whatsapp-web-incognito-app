@@ -5,8 +5,6 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  var SHA256_HEX_RE = /^[a-f0-9]{64}$/i;
-
   var GROUPS = Object.freeze([
     Object.freeze({ id: 'privacy', label: 'Privacy' }),
     Object.freeze({ id: 'messages', label: 'Messages' }),
@@ -397,14 +395,6 @@
       return n;
     }
 
-    if (spec.type === 'secret-hash') {
-      if (typeof value !== 'string') return undefined;
-      var trimmed = value.trim();
-      if (trimmed === '') return '';
-      if (SHA256_HEX_RE.test(trimmed)) return trimmed.toLowerCase();
-      return undefined;
-    }
-
     return value === undefined ? currentValue : value;
   }
 
@@ -463,6 +453,5 @@
     choiceLabel: choiceLabel,
     coerceSetting: coerceSetting,
     validatePatch: validatePatch,
-    SHA256_HEX_RE: SHA256_HEX_RE,
   };
 });

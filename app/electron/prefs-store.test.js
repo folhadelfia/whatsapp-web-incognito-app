@@ -160,23 +160,3 @@ test('privacyScreenLockIdleMinutes uses 1..60 numeric range from schema', () => 
   s.set({ privacyScreenLockIdleMinutes: 61 });
   assert.strictEqual(s.get().privacyScreenLockIdleMinutes, 15);
 });
-
-test('privacyScreenLockPIN accepts empty string and 64-hex hash, rejecting invalid values', () => {
-  const dir = tmpdir();
-  const s = new PrefsStore(dir, DEFAULTS, undefined, numericRanges());
-  const hash = '03AC674216F3E15C761EE1A5E255F067953623C8B388B4459E13F978D7C846F4';
-  const r1 = s.set({ privacyScreenLockPIN: hash });
-  assert.deepStrictEqual(r1.applied, ['privacyScreenLockPIN']);
-  assert.strictEqual(s.get().privacyScreenLockPIN, hash.toLowerCase());
-
-  const rBad = s.set({ privacyScreenLockPIN: 'not-a-sha256' });
-  assert.deepStrictEqual(rBad.rejected, ['privacyScreenLockPIN']);
-  assert.strictEqual(s.get().privacyScreenLockPIN, hash.toLowerCase());
-
-  const rNonStr = s.set({ privacyScreenLockPIN: 1234 });
-  assert.deepStrictEqual(rNonStr.rejected, ['privacyScreenLockPIN']);
-
-  const rClear = s.set({ privacyScreenLockPIN: '' });
-  assert.deepStrictEqual(rClear.applied, ['privacyScreenLockPIN']);
-  assert.strictEqual(s.get().privacyScreenLockPIN, '');
-});

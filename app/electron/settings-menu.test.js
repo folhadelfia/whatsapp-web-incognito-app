@@ -153,31 +153,12 @@ test('privacyScreenLockIdleMinutes renders as a radio submenu in minutes', () =>
   assert.deepStrictEqual(applied, [{ privacyScreenLockIdleMinutes: 30 }]);
 });
 
-test('privacyScreenLockPIN renders native actions for setting and clearing the PIN', () => {
-  const applied = [];
-  let pinPrompts = 0;
-
-  const emptyPinItems = buildSettingsTemplate({
+test('privacyScreenLockPIN (secret-hash) is omitted from native settings menu', () => {
+  const items = buildSettingsTemplate({
     prefs: realPrefs({ privacyScreenLockPIN: '' }),
-    apply: (patch) => applied.push(patch),
-    openPinPrompt: () => { pinPrompts += 1; },
+    apply: () => {},
   });
-  const emptyRow = rows(emptyPinItems)['Privacy Screen Lock PIN'];
-  assert.strictEqual(emptyRow.submenu[0].label, 'Set / Change Privacy PIN…');
-  assert.strictEqual(emptyRow.submenu[1].label, 'Clear Privacy PIN');
-  assert.strictEqual(emptyRow.submenu[1].enabled, false);
-  emptyRow.submenu[0].click();
-  assert.strictEqual(pinPrompts, 1);
-
-  const hash = '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4';
-  const setPinItems = buildSettingsTemplate({
-    prefs: realPrefs({ privacyScreenLockPIN: hash }),
-    apply: (patch) => applied.push(patch),
-  });
-  const setRow = rows(setPinItems)['Privacy Screen Lock PIN'];
-  assert.strictEqual(setRow.submenu[1].enabled, true);
-  setRow.submenu[1].click();
-  assert.deepStrictEqual(applied, [{ privacyScreenLockPIN: '' }]);
+  assert.strictEqual(rows(items)['Privacy Screen Lock PIN'], undefined);
 });
 
 test('the status header comes first and is not clickable', () => {
@@ -199,7 +180,7 @@ test('a missing or empty header does not leave a leading separator', () => {
 test('all fifteen settings render for a real prefs object', () => {
   const items = buildSettingsTemplate({ prefs: realPrefs(), header: HEADER });
   const labels = new Set(items.map((i) => i.label));
-  for (const spec of SETTINGS) {
+  for (const spec of SETTINGS.filter((s) => s.type !== 'secret-hash')) {
     assert.ok(labels.has(spec.label), `${spec.key} did not render as "${spec.label}"`);
   }
 });

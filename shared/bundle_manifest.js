@@ -66,7 +66,6 @@
     'shared/settings_schema.js',
     'shared/wai_page_bus.js',
     'shared/privacy_lock.js',
-    'shared/settings_renderer.js',
     'shared/error_hook.js',
     'core/ui.js',
     'core/status_download.js',

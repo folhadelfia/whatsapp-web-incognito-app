@@ -320,7 +320,6 @@ check('A-umd', 'UMD vendor files publish their globals even when the page has an
     { bundle: 'main-rest.js', file: 'shared/ephemeral_utils.js', expect: ['WAIEphemeralUtils'] },
     { bundle: 'main-rest.js', file: 'shared/settings_schema.js', expect: ['WAISettingsSchema'] },
     { bundle: 'main-rest.js', file: 'shared/wai_page_bus.js', expect: ['WAIPageBus'] },
-    { bundle: 'ui.js', file: 'shared/settings_renderer.js', expect: ['WAISettingsRenderer'] },
     { bundle: 'ui.js', file: 'shared/wai_page_bus.js', expect: ['WAIPageBus'] },
     { bundle: 'ui.js', file: 'lib/sweetalert.min.js', expect: ['swal'] },
   ];

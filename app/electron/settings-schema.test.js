@@ -50,7 +50,7 @@ test('numericRanges and choiceLabel match integer specs', () => {
   assert.strictEqual(WAISettingsSchema.choiceLabel(15, idleSpec), '15 minutes');
 });
 
-test('coerceSetting handles booleans, integer ranges, and SHA-256 PIN hashes', () => {
+test('coerceSetting handles booleans and integer ranges', () => {
   assert.strictEqual(WAISettingsSchema.coerceSetting('readConfirmationsHook', false), false);
   assert.strictEqual(WAISettingsSchema.coerceSetting('readConfirmationsHook', 'true'), true);
   assert.strictEqual(WAISettingsSchema.coerceSetting('readConfirmationsHook', 'false'), false);
@@ -65,11 +65,6 @@ test('coerceSetting handles booleans, integer ranges, and SHA-256 PIN hashes', (
   assert.strictEqual(WAISettingsSchema.coerceSetting('privacyScreenLockIdleMinutes', 7, 5), 7);
   assert.strictEqual(WAISettingsSchema.coerceSetting('privacyScreenLockIdleMinutes', 0, 5), 5);
   assert.strictEqual(WAISettingsSchema.coerceSetting('privacyScreenLockIdleMinutes', 61, 5), 5);
-
-  const hashUpper = crypto.createHash('sha256').update('1234').digest('hex').toUpperCase();
-  assert.strictEqual(WAISettingsSchema.coerceSetting('privacyScreenLockPIN', hashUpper, ''), hashUpper.toLowerCase());
-  assert.strictEqual(WAISettingsSchema.coerceSetting('privacyScreenLockPIN', '', hashUpper.toLowerCase()), '');
-  assert.strictEqual(WAISettingsSchema.coerceSetting('privacyScreenLockPIN', '1234', ''), undefined);
 });
 
 test('validatePatch enforces scope, coerces valid keys, and rejects unknown keys', () => {
@@ -79,7 +74,6 @@ test('validatePatch enforces scope, coerces valid keys, and rejects unknown keys
       safetyDelay: '7',
       autostart: true, // shell-only; must be rejected in shared scope
       unknownKey: 'abc',
-      privacyScreenLockPIN: 'not-a-hash',
     },
     undefined,
     'shared'
@@ -88,7 +82,7 @@ test('validatePatch enforces scope, coerces valid keys, and rejects unknown keys
   assert.strictEqual(res.prefs.readConfirmationsHook, false);
   assert.strictEqual(res.prefs.safetyDelay, 7);
   assert.deepStrictEqual(res.applied.sort(), ['readConfirmationsHook', 'safetyDelay']);
-  assert.deepStrictEqual(res.rejected.sort(), ['autostart', 'privacyScreenLockPIN', 'unknownKey']);
+  assert.deepStrictEqual(res.rejected.sort(), ['autostart', 'unknownKey']);
 
   const shellRes = WAISettingsSchema.validatePatch({ autostart: true }, undefined, 'all');
   assert.strictEqual(shellRes.prefs.autostart, true);

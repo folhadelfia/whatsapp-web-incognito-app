@@ -4,7 +4,7 @@ Clean extension-only fork of [tomer8007/whatsapp-web-incognito](https://github.c
 
 - **Firefox Add-ons (AMO)**: https://addons.mozilla.org/en-US/firefox/addon/whatsapp-incognito/
 - **Original Chrome Web Store**: https://chrome.google.com/webstore/detail/waincognito/alhmbbnlcggfcjjfihglopfopcbigmil
-- **Desktop (Electron / Tauri) & Android**: https://github.com/moodynooby/whatsapp-web-incognito
+- **Desktop (Electron / Tauri) & Android**: https://github.com/moodynooby/whatsapp-web-incognito-app
 
 ## Build
 

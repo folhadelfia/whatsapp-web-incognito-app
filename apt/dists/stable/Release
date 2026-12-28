@@ -1,0 +1,37 @@
+Origin: WAIncognito
+Label: WAIncognito
+Suite: stable
+Codename: stable
+Architectures: amd64 arm64
+Components: main
+Description: Official APT repository for WAIncognito (WhatsApp Incognito Desktop)
+Date: Mon, 28 Dec 2026 18:25:29 GMT
+Acquire-By-Hash: yes
+MD5Sum:
+ c893071f666c78b555c855f817152fdf 741 main/binary-amd64/Packages
+ 42c20e060c49feaff47bad165350e00b 508 main/binary-amd64/Packages.gz
+ d41d8cd98f00b204e9800998ecf8427e 0 main/binary-arm64/Packages
+ 7029066c27ac6f5ef18d660d5741979a 20 main/binary-arm64/Packages.gz
+ d7261a4f6531855bb59207e21eb5c281 600 main/binary-amd64/Packages.xz
+ 8dc5aea5b03dff8595f096f9e368e888 32 main/binary-arm64/Packages.xz
+SHA1:
+ 41a314ebec82e4ec17a2e958b28b997bf89d1b56 741 main/binary-amd64/Packages
+ d9c69e938a488c97e5528a5e7c7a3a2f9231974d 508 main/binary-amd64/Packages.gz
+ da39a3ee5e6b4b0d3255bfef95601890afd80709 0 main/binary-arm64/Packages
+ 46c6643f07aa7f6bfe7118de926b86defc5087c4 20 main/binary-arm64/Packages.gz
+ 7f2d1a2f490ddbc15668a6e0b6de9891d01cf1bf 600 main/binary-amd64/Packages.xz
+ 9746882f4236fa1c3a8f86be2f1d9c46680c0b10 32 main/binary-arm64/Packages.xz
+SHA256:
+ 2055c802b3dfd91c8a48ba9eb2c92c1efeecd13df573d636200b86755e953d28 741 main/binary-amd64/Packages
+ 638bafb24142719ec0eaab63798094a880d86d1ead2a7e85f355a36e25f5b31f 508 main/binary-amd64/Packages.gz
+ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 0 main/binary-arm64/Packages
+ 59869db34853933b239f1e2219cf7d431da006aa919635478511fabbfc8849d2 20 main/binary-arm64/Packages.gz
+ 74abb61637d1dc3ef1603b1891f2424e8438144f07714ebf878d15651b763daf 600 main/binary-amd64/Packages.xz
+ 0040f94d11d0039505328a90b2ff48968db873e9e7967307631bf40ef5679275 32 main/binary-arm64/Packages.xz
+SHA512:
+ b62134df76e4230ab55f6064995b2ef7da2e54852646d8b3c34158e91890d5d08b14d9b4145207c6a9c445a1027086f92adefa17e9c6957993a103e61eb4ea50 741 main/binary-amd64/Packages
+ 2c45b426040dc8f3fdd543b9638d037afecf67f89a60967370ad6819b92243236affc8f1f9207e0e8774b3bd1277b3e572ed54b5bdcae57cecef69fb460ee7fc 508 main/binary-amd64/Packages.gz
+ cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e 0 main/binary-arm64/Packages
+ 7e8e93f4a89ce7fae011403e14a1d53544c6e6f6b6010d61129dc27937806d2b03802610d7999eab33a4c36b0f9e001d9d76001b8354087634c1aa9c740c536f 20 main/binary-arm64/Packages.gz
+ ea6d3b022caf98650f55649dafc70ec416b24d64dde8e9b3988459ead92f7b05c4297ce3c9d88aa67adce769296e84a0781c7dbdcbf7d3405ec1c75da8a5c7eb 600 main/binary-amd64/Packages.xz
+ 034b32f1138322638c7a5b7949a3b184c6a4cdfd003360a496c08c56c2cc645c94fbe9cdf9d84c963af6dda6c442717cd61d7e1cecf7024bd463f6f5196c5527 32 main/binary-arm64/Packages.xz
